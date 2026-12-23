@@ -43,6 +43,26 @@ header > div:first-child {
 .charts > .panel {
   overflow: hidden;
 }
+.zoom-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 6px;
+  font-size: 0.8rem;
+  color: #91a9b9;
+}
+.zoom-reset {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  background: #0f172a;
+  border: 1px solid #334155;
+}
+.recharts-brush-traveller,
+.recharts-brush-slide {
+  touch-action: none;
+}
 h1 {
   font-size: clamp(2rem, 5vw, 3.8rem);
   margin: 2px 0;
