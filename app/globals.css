@@ -30,13 +30,39 @@ header > div:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Traka s periodom grafikona, odmah iznad grafikona */
+.range-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 22px 0 0;
+  padding: 10px 0;
+}
+.range-bar > span {
+  color: #91a9b9;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 .range-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
 }
-.cards > article,
+.range-buttons button {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+.range-buttons button.active {
+  background: #22c55e;
+  border-color: #22c55e;
+}
+.hero-cards > article,
+.info-grid > article,
 .charts > article {
   min-width: 0;
 }
@@ -82,12 +108,8 @@ small,
 article span {
   color: #91a9b9;
 }
-.cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-}
-.cards article,
+.hero-cards article,
+.info-card,
 .panel {
   background: #0b2131d9;
   border: 1px solid #1b4055;
@@ -95,13 +117,113 @@ article span {
   padding: 20px;
   box-shadow: 0 18px 60px #0004;
 }
-.cards strong {
+small {
   display: block;
-  font-size: 1.7rem;
-  margin: 9px 0 5px;
 }
-.cards small {
+
+/* Glavne kartice: vodostaj i dotok */
+.hero-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.hero-cards strong {
   display: block;
+  font-size: 2.2rem;
+  margin: 8px 0 8px;
+}
+.hero-cards small {
+  margin-top: 3px;
+}
+
+/* Status vodostaja */
+.status-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.status-badge.ok {
+  background: #14532d66;
+  border: 1px solid #22c55e;
+  color: #86efac;
+}
+.status-badge.danger {
+  background: #7f1d1d;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 6px #ef444433;
+  }
+}
+
+/* Vodomjer i baterije */
+.info-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.info-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.info-head > span {
+  font-weight: 700;
+  color: #e7f2fa;
+}
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.mini-stats > div {
+  min-width: 0;
+  background: #0a1b28;
+  border: 1px solid #17394d;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.mini-stats span {
+  font-size: 0.8rem;
+}
+.mini-stats strong {
+  display: block;
+  font-size: 1.25rem;
+  margin: 4px 0 2px;
+  overflow-wrap: anywhere;
+}
+.mini-stats small {
+  font-size: 0.72rem;
+}
+.battery-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #17394d;
+}
+.info-head + .battery-row {
+  border-top: 0;
+  padding-top: 0;
+}
+.battery-row small {
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+.battery-row strong {
+  font-size: 1.3rem;
+  white-space: nowrap;
 }
 .charts {
   display: grid;
@@ -162,16 +284,51 @@ th {
   color: #91a9b9;
 }
 @media (max-width: 800px) {
-  .cards {
-    grid-template-columns: 1fr 1fr;
+  .info-grid {
+    grid-template-columns: 1fr;
   }
   .charts {
     grid-template-columns: 1fr;
   }
+  /* Na mobitelu/tabletu traka s periodom ostaje pri vrhu dok se skrola kroz grafikone */
+  .range-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 18px -8px 0;
+    padding: 8px;
+    background: #06131df2;
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid #1b4055;
+  }
 }
 @media (max-width: 520px) {
-  .cards {
+  .hero-cards {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .hero-cards article,
+  .info-card {
+    padding: 16px;
+  }
+  .hero-cards strong {
+    font-size: 2rem;
+    margin: 6px 0;
+  }
+  .mini-stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  /* Treća mini kartica (Dodano danas) preko cijele širine */
+  .mini-stats > div:last-child {
+    grid-column: 1 / -1;
+  }
+  .info-grid {
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .range-bar > span {
+    display: none;
   }
   header {
     align-items: flex-start;

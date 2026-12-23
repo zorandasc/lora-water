@@ -8,6 +8,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Brush,
+  ReferenceLine,
 } from "recharts";
 import { useEffect, useMemo, useState } from "react";
 type M = {
@@ -118,6 +119,7 @@ function TimeSeriesChart({
   unit,
   range,
   yDomain,
+  referenceLine,
 }: {
   data: M[];
   keyName: keyof M;
@@ -125,6 +127,8 @@ function TimeSeriesChart({
   unit: string;
   range: ChartRange;
   yDomain?: [number, number] | ["auto", "auto"];
+  /* Opcionalna horizontalna granična linija (npr. nivo preliva). */
+  referenceLine?: { y: number; label: string; color?: string };
 }) {
   /*
    * Odabrani vremenski prozor iz Brush klizača (samo za "Sve").
@@ -244,6 +248,11 @@ function TimeSeriesChart({
    * gornji i donji rub grafikona.
    */
   const values = chartData.length ? chartData.map((point) => point.value) : [0];
+  /*
+   * Granična linija (npr. preliv) uvijek mora biti vidljiva,
+   * pa je uključujemo u raspon Y osi.
+   */
+  if (referenceLine) values.push(referenceLine.y);
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const difference = maximum - minimum;
@@ -339,7 +348,7 @@ function TimeSeriesChart({
                 stroke: "#47677a",
               }}
               tickFormatter={(value) =>
-                String(Number(Number(value).toFixed(2)))
+                String(Number(Number(value).toFixed(3)))
               }
               label={{
                 value: unit,
@@ -371,19 +380,41 @@ function TimeSeriesChart({
               contentStyle={{
                 whiteSpace: "normal",
                 fontSize: 12,
-                backgroundColor: "#ffffff",
+                /* Tamna, poluprozirna pozadina sa zamućenjem (kao tema stranice) */
+                backgroundColor: "rgba(6, 19, 29, 0.5)",
+                backdropFilter: "blur(3px)",
+                WebkitBackdropFilter: "blur(3px)",
+                textShadow: "0 1px 2px rgba(0, 0, 0, 0.8)",
                 border: `1px solid ${color}`,
                 borderRadius: "8px",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.25)",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.35)",
               }}
               labelStyle={{
-                color: "#111111",
+                color: "#e7f2fa",
                 fontWeight: "bold",
               }}
               itemStyle={{
-                color: "#333333",
+                color: color,
               }}
+              cursor={{ stroke: "#91a9b9", strokeDasharray: "3 3" }}
             />
+
+            {referenceLine && (
+              <ReferenceLine
+                y={referenceLine.y}
+                stroke={referenceLine.color ?? "#ef4444"}
+                strokeDasharray="6 4"
+                strokeWidth={1.5}
+                ifOverflow="extendDomain"
+                label={{
+                  value: referenceLine.label,
+                  position: "insideTopRight",
+                  fill: referenceLine.color ?? "#ef4444",
+                  fontSize: 11,
+                  fontWeight: 700,
+                }}
+              />
+            )}
 
             <Line
               type="linear"
@@ -459,6 +490,16 @@ function TimeSeriesChart({
     </>
   );
 }
+/* Iznad ovog vodostaja bazen je pun i voda ide na preliv. */
+const OVERFLOW_LEVEL_M = 1.82;
+
+const RANGE_OPTIONS: { value: ChartRange; label: string }[] = [
+  { value: "24h", label: "24h" },
+  { value: "7d", label: "7 dana" },
+  { value: "30d", label: "30 dana" },
+  { value: "all", label: "Sve" },
+];
+
 const formatTime = (ts?: string) =>
   ts ? new Date(ts).toLocaleString("bs-BA") : "--";
 export default function Home() {
@@ -492,6 +533,9 @@ export default function Home() {
   const level = latest?.level ?? null;
   const meterBattery = latest?.meterBattery ?? null;
   const levelBattery = latest?.levelBattery ?? null;
+  const levelValue: number | null =
+    level?.water_level_m != null ? Number(level.water_level_m) : null;
+  const isOverflow = levelValue != null && levelValue > OVERFLOW_LEVEL_M;
   return (
     <main className="shell">
       <header>
@@ -501,133 +545,104 @@ export default function Home() {
           <p className="muted">WEHRLE CM3020 i Decentlab DL-MBX</p>
         </div>
         <button onClick={load}>Osvježi</button>
-        <div className="range-buttons">
-          <button
-            onClick={() => setRange("24h")}
-            style={{
-              backgroundColor: range === "24h" ? "#22c55e" : "#0f172a",
-              color: "#ffffff",
-              borderRadius: "8px",
-              padding: "8px 14px",
-              border: "1px solid #334155",
-              cursor: "pointer",
-            }}
-          >
-            24h
-          </button>
-
-          <button
-            onClick={() => setRange("7d")}
-            style={{
-              backgroundColor: range === "7d" ? "#22c55e" : "#0f172a",
-              color: "#ffffff",
-              borderRadius: "8px",
-              padding: "8px 14px",
-              border: "1px solid #334155",
-              cursor: "pointer",
-            }}
-          >
-            7 dana
-          </button>
-
-          <button
-            onClick={() => setRange("30d")}
-            style={{
-              backgroundColor: range === "30d" ? "#22c55e" : "#0f172a",
-              color: "#ffffff",
-              borderRadius: "8px",
-              padding: "8px 14px",
-              border: "1px solid #334155",
-              cursor: "pointer",
-            }}
-          >
-            30 dana
-          </button>
-
-          <button
-            onClick={() => setRange("all")}
-            style={{
-              backgroundColor: range === "all" ? "#22c55e" : "#0f172a",
-              color: "#ffffff",
-              borderRadius: "8px",
-              padding: "8px 14px",
-              border: "1px solid #334155",
-              cursor: "pointer",
-            }}
-          >
-            Sve
-          </button>
-        </div>
       </header>
       {error && <div className="error">{error}</div>}
-      <section className="cards">
+
+      {/* Glavne vrijednosti */}
+      <section className="hero-cards">
         <article>
           <span>Trenutni vodostaj</span>
           <strong>{f(level?.water_level_m, 3)} m</strong>
+          {levelValue != null && (
+            <div className={`status-badge ${isOverflow ? "danger" : "ok"}`}>
+              {isOverflow
+                ? "Bazen pun – voda ide na preliv"
+                : `Ispod preliva (${OVERFLOW_LEVEL_M} m)`}
+            </div>
+          )}
+          <small>
+            Napomena: ako je vodostaj iznad {OVERFLOW_LEVEL_M} m, bazen je pun
+            i voda ide na preliv.
+          </small>
           <small>Udaljenost {f(level?.distance_m, 3)} m</small>
-          <small>
-            Ažurirano:
-            {formatTime(level?.ts)}
-          </small>
-          <small>_____________________________</small>
-          <small>--------- Napomena ----------</small>
-          <small>Ako je vodostaj iznad 1.82 m,</small>
-          <small>bazen je pun i voda ide na preliv !!!</small>
+          <small>Ažurirano: {formatTime(level?.ts)}</small>
         </article>
         <article>
-          <span>Trenutni dotok (vodomjer+slobodni izlaz)</span>
+          <span>Trenutni dotok (vodomjer + slobodni izlaz)</span>
           <strong>{f(meter?.total_inflow_lpm, 3)} L/min</strong>
-          <small>Koeficijent 21/4=5.25</small>
-          <small>
-            Ažurirano:
-            {formatTime(meter?.ts)}
-          </small>
-        </article>
-        <article>
-          <span>Stanje vodomjera</span>
-          <strong>{f(meter?.meter_total_l, 0)} L</strong>
-          <small>Zadnje očitanje</small>
-          <small>
-            Ažurirano:
-            {formatTime(meter?.ts)}
-          </small>
-        </article>
-        <article>
-          <span>Zadnje dodano</span>
-          <strong>{f(meter?.water_added_l, 2)} L</strong>
-          <small>Između dva očitanja vodomjera</small>
-          <small>
-            Ažurirano:
-            {formatTime(meter?.ts)}
-          </small>
-        </article>
-        <article>
-          <span>Dodano danas (samo preko vodomjera)</span>
-          <strong>{f(today, 2)} L</strong>
-          <small>UTC dan</small>
-          <small>
-            Ažurirano:
-            {formatTime(meter?.ts)}
-          </small>
-        </article>
-        <article>
-          <span>Baterija - mjerač nivoa vode: DL-MBX</span>
-          <strong>{f(levelBattery?.battery_v, 3)} V</strong>
-          <small>RSSI {f(level?.rssi, 0)} dBm</small>
-          <small>{formatTime(levelBattery?.ts)}</small>
-        </article>
-        <article>
-          <span>Baterija - vodomjer: CM3020</span>
-          <strong>{f(meterBattery?.battery_v, 3)} V</strong>
-          <small>
-            {meterBattery ? "Status poruka primljena" : "Čeka FPort 24"}
-          </small>
-          <small>
-            Ažurirano:
-            {formatTime(meterBattery?.ts)}
-          </small>
+          <small>Koeficijent 21/4 = 5.25</small>
+          <small>Ažurirano: {formatTime(meter?.ts)}</small>
         </article>
       </section>
+
+      {/* Vodomjer i baterije */}
+      <section className="info-grid">
+        <article className="info-card">
+          <div className="info-head">
+            <span>Vodomjer CM3020</span>
+            <small>Ažurirano: {formatTime(meter?.ts)}</small>
+          </div>
+          <div className="mini-stats">
+            <div>
+              <span>Stanje vodomjera</span>
+              <strong>{f(meter?.meter_total_l, 0)} L</strong>
+            </div>
+            <div>
+              <span>Zadnje dodano</span>
+              <strong>{f(meter?.water_added_l, 2)} L</strong>
+              <small>između dva očitanja</small>
+            </div>
+            <div>
+              <span>Dodano danas</span>
+              <strong>{f(today, 2)} L</strong>
+              <small>samo vodomjer, UTC dan</small>
+            </div>
+          </div>
+        </article>
+
+        <article className="info-card">
+          <div className="info-head">
+            <span>Baterije</span>
+          </div>
+          <div className="battery-row">
+            <div>
+              <b>DL-MBX</b>
+              <small>mjerač nivoa · RSSI {f(level?.rssi, 0)} dBm</small>
+              <small>{formatTime(levelBattery?.ts)}</small>
+            </div>
+            <strong>{f(levelBattery?.battery_v, 3)} V</strong>
+          </div>
+          <div className="battery-row">
+            <div>
+              <b>CM3020</b>
+              <small>
+                vodomjer ·{" "}
+                {meterBattery ? "status poruka primljena" : "čeka FPort 24"}
+              </small>
+              <small>{formatTime(meterBattery?.ts)}</small>
+            </div>
+            <strong>{f(meterBattery?.battery_v, 3)} V</strong>
+          </div>
+        </article>
+      </section>
+
+      {/* Period grafikona – odmah iznad grafikona, na mobitelu ostaje pri vrhu */}
+      <div className="range-bar">
+        <span>Period grafikona</span>
+        <div className="range-buttons">
+          {RANGE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              className={range === opt.value ? "active" : ""}
+              onClick={() => setRange(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <section className="charts">
         <article className="panel">
           <h2>Vodostaj kroz vrijeme</h2>
@@ -638,7 +653,10 @@ export default function Home() {
             color="#38bdf8"
             unit="m"
             range={range}
-            yDomain={[0, 1.8]}
+            referenceLine={{
+              y: OVERFLOW_LEVEL_M,
+              label: `Preliv ${OVERFLOW_LEVEL_M} m`,
+            }}
           />
         </article>
 
