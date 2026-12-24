@@ -119,7 +119,7 @@ function TimeSeriesChart({
   unit,
   range,
   yDomain,
-  referenceLine,
+  referenceLines,
 }: {
   data: M[];
   keyName: keyof M;
@@ -128,7 +128,7 @@ function TimeSeriesChart({
   range: ChartRange;
   yDomain?: [number, number] | ["auto", "auto"];
   /* Opcionalna horizontalna granična linija (npr. nivo preliva). */
-  referenceLine?: { y: number; label: string; color?: string };
+  referenceLines?: { y: number; label: string; color?: string }[];
 }) {
   /*
    * Odabrani vremenski prozor iz Brush klizača (samo za "Sve").
@@ -252,7 +252,7 @@ function TimeSeriesChart({
    * Granična linija (npr. preliv) uvijek mora biti vidljiva,
    * pa je uključujemo u raspon Y osi.
    */
-  if (referenceLine) values.push(referenceLine.y);
+  referenceLines?.forEach((ref) => values.push(ref.y));
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const difference = maximum - minimum;
@@ -399,22 +399,23 @@ function TimeSeriesChart({
               cursor={{ stroke: "#91a9b9", strokeDasharray: "3 3" }}
             />
 
-            {referenceLine && (
+            {referenceLines?.map((ref) => (
               <ReferenceLine
-                y={referenceLine.y}
-                stroke={referenceLine.color ?? "#ef4444"}
+                key={`${ref.y}-${ref.label}`}
+                y={ref.y}
+                stroke={ref.color ?? "#ef4444"}
                 strokeDasharray="6 4"
                 strokeWidth={1.5}
                 ifOverflow="extendDomain"
                 label={{
-                  value: referenceLine.label,
+                  value: ref.label,
                   position: "insideTopRight",
-                  fill: referenceLine.color ?? "#ef4444",
+                  fill: ref.color ?? "#ef4444",
                   fontSize: 11,
                   fontWeight: 700,
                 }}
               />
-            )}
+            ))}
 
             <Line
               type="linear"
@@ -492,6 +493,59 @@ function TimeSeriesChart({
 }
 /* Iznad ovog vodostaja bazen je pun i voda ide na preliv. */
 const OVERFLOW_LEVEL_M = 1.82;
+/* Ispod ovog vodostaja nivo je nizak. */
+const LOW_LEVEL_M = 1.0;
+/* Ispod ovog vodostaja bazen je prazan. */
+const EMPTY_LEVEL_M = 0.5;
+
+/*
+ * Status vodostaja za značku na kartici:
+ *   > 1.82 m        → pun, voda ide na preliv (zeleno)
+ *   1.0 – 1.82 m    → zadovoljavajući nivo (plavo)
+ *   0.5 – 1.0 m     → nizak nivo (narandžasto)
+ *   < 0.5 m         → prazan (crveno, treperi)
+ */
+function getLevelStatus(
+  level: number | null
+): { text: string; className: string } | null {
+  if (level == null || !Number.isFinite(level)) return null;
+
+  if (level > OVERFLOW_LEVEL_M) {
+    return { text: "Bazen pun – voda ide na preliv!", className: "full" };
+  }
+  if (level >= LOW_LEVEL_M) {
+    return { text: "Zadovoljavajući nivo vode u bazenu!", className: "normal" };
+  }
+  if (level >= EMPTY_LEVEL_M) {
+    return { text: "Upozorenje – Nizak nivo vode u bazenu!", className: "low" };
+  }
+  return { text: "Upozorenje – Bazen prazan!", className: "empty" };
+}
+
+/* Iznad ovog dotoka (L/min) dotok je normalan. */
+const NORMAL_INFLOW_LPM = 20;
+/* Ispod ovog dotoka (L/min) dotok je premali. */
+const LOW_INFLOW_LPM = 15;
+
+/*
+ * Status dotoka za značku na kartici:
+ *   > 20 L/min      → normalan dotok (zeleno)
+ *   15 – 20 L/min   → smanjen dotok (narandžasto)
+ *   < 15 L/min      → premali dotok (crveno)
+ */
+function getInflowStatus(
+  inflow: number | null
+): { text: string; className: string } | null {
+  if (inflow == null || !Number.isFinite(inflow)) return null;
+
+  if (inflow > NORMAL_INFLOW_LPM) {
+    return { text: "Normalan dotok vode u bazen!", className: "full" };
+  }
+  if (inflow >= LOW_INFLOW_LPM) {
+    return { text: "Upozorenje – smanjen dotok vode u bazen!", className: "low" };
+  }
+  return { text: "Upozorenje – premali dotok vode u bazen!", className: "danger" };
+}
 
 const RANGE_OPTIONS: { value: ChartRange; label: string }[] = [
   { value: "24h", label: "24h" },
@@ -535,7 +589,10 @@ export default function Home() {
   const levelBattery = latest?.levelBattery ?? null;
   const levelValue: number | null =
     level?.water_level_m != null ? Number(level.water_level_m) : null;
-  const isOverflow = levelValue != null && levelValue > OVERFLOW_LEVEL_M;
+  const levelStatus = getLevelStatus(levelValue);
+  const inflowValue: number | null =
+    meter?.total_inflow_lpm != null ? Number(meter.total_inflow_lpm) : null;
+  const inflowStatus = getInflowStatus(inflowValue);
   return (
     <main className="shell">
       <header>
@@ -553,11 +610,9 @@ export default function Home() {
         <article>
           <span>Trenutni vodostaj</span>
           <strong>{f(level?.water_level_m, 3)} m</strong>
-          {levelValue != null && (
-            <div className={`status-badge ${isOverflow ? "danger" : "ok"}`}>
-              {isOverflow
-                ? "Bazen pun – voda ide na preliv"
-                : `Ispod preliva (${OVERFLOW_LEVEL_M} m)`}
+          {levelStatus && (
+            <div className={`status-badge ${levelStatus.className}`}>
+              {levelStatus.text}
             </div>
           )}
           <small>
@@ -570,6 +625,11 @@ export default function Home() {
         <article>
           <span>Trenutni dotok (vodomjer + slobodni izlaz)</span>
           <strong>{f(meter?.total_inflow_lpm, 3)} L/min</strong>
+          {inflowStatus && (
+            <div className={`status-badge ${inflowStatus.className}`}>
+              {inflowStatus.text}
+            </div>
+          )}
           <small>Koeficijent 21/4 = 5.25</small>
           <small>Ažurirano: {formatTime(meter?.ts)}</small>
         </article>
@@ -653,10 +713,13 @@ export default function Home() {
             color="#38bdf8"
             unit="m"
             range={range}
-            referenceLine={{
-              y: OVERFLOW_LEVEL_M,
-              label: `Preliv ${OVERFLOW_LEVEL_M} m`,
-            }}
+            referenceLines={[
+              {
+                y: OVERFLOW_LEVEL_M,
+                label: `Preliv ${OVERFLOW_LEVEL_M} m`,
+                color: "#22c55e",
+              },
+            ]}
           />
         </article>
 
@@ -669,7 +732,18 @@ export default function Home() {
             color="#34d399"
             unit="L/min"
             range={range}
-            yDomain={[17, 20.5]}
+            referenceLines={[
+              {
+                y: NORMAL_INFLOW_LPM,
+                label: `Normalno ${NORMAL_INFLOW_LPM} L/min`,
+                color: "#93c5fd",
+              },
+              {
+                y: LOW_INFLOW_LPM,
+                label: `Premalo ${LOW_INFLOW_LPM} L/min`,
+                color: "#f97316",
+              },
+            ]}
           />
         </article>
       </section>

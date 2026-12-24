@@ -145,20 +145,47 @@ small {
   font-weight: 700;
   margin-bottom: 8px;
 }
-.status-badge.ok {
+/* > 1.82 m – pun, preliv */
+.status-badge.full {
   background: #14532d66;
   border: 1px solid #22c55e;
   color: #86efac;
 }
+/* 1.0 – 1.82 m – zadovoljavajući nivo */
+.status-badge.normal {
+  background: #0c4a6e66;
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+}
+/* 0.5 – 1.0 m – nizak nivo */
+.status-badge.low {
+  background: #7c2d1266;
+  border: 1px solid #f97316;
+  color: #fed7aa;
+}
+/* Crveno upozorenje bez treptanja (npr. premali dotok) */
 .status-badge.danger {
   background: #7f1d1d;
   border: 1px solid #ef4444;
   color: #fecaca;
-  animation: pulse 1.6s ease-in-out infinite;
 }
-@keyframes pulse {
+/* < 0.5 m – prazan, treperi */
+.status-badge.empty {
+  background: #7f1d1d;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  animation: blink 1s steps(1, end) infinite;
+}
+@keyframes blink {
   50% {
-    box-shadow: 0 0 0 6px #ef444433;
+    background: transparent;
+    color: #ef4444;
+    box-shadow: 0 0 0 4px #ef444455;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-badge.empty {
+    animation: none;
   }
 }
 
