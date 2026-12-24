@@ -128,7 +128,13 @@ function TimeSeriesChart({
   range: ChartRange;
   yDomain?: [number, number] | ["auto", "auto"];
   /* Opcionalna horizontalna granična linija (npr. nivo preliva). */
-  referenceLines?: { y: number; label: string; color?: string }[];
+  referenceLines?: {
+    y: number;
+    label: string;
+    color?: string;
+    /* true = prikaži liniju samo kad su podaci blizu nje */
+    showWhenNear?: boolean;
+  }[];
 }) {
   /*
    * Odabrani vremenski prozor iz Brush klizača (samo za "Sve").
@@ -248,11 +254,28 @@ function TimeSeriesChart({
    * gornji i donji rub grafikona.
    */
   const values = chartData.length ? chartData.map((point) => point.value) : [0];
+
   /*
-   * Granična linija (npr. preliv) uvijek mora biti vidljiva,
-   * pa je uključujemo u raspon Y osi.
+   * Granične linije:
+   *  - obične (npr. preliv) su uvijek vidljive,
+   *  - one sa showWhenNear se prikazuju samo kad su podaci blizu
+   *    (unutar 20% raspona podataka iznad maksimuma / ispod minimuma).
+   * Vidljive linije uključujemo u raspon Y osi.
    */
-  referenceLines?.forEach((ref) => values.push(ref.y));
+  const dataMin = Math.min(...values);
+  const dataMax = Math.max(...values);
+  const dataRange = dataMax - dataMin;
+  const nearMargin =
+    dataRange > 0
+      ? dataRange * 0.2
+      : Math.max(Math.abs(dataMax) * 0.02, 0.001);
+
+  const visibleReferenceLines = (referenceLines ?? []).filter(
+    (ref) =>
+      !ref.showWhenNear ||
+      (ref.y >= dataMin - nearMargin && ref.y <= dataMax + nearMargin)
+  );
+  visibleReferenceLines.forEach((ref) => values.push(ref.y));
   const minimum = Math.min(...values);
   const maximum = Math.max(...values);
   const difference = maximum - minimum;
@@ -262,7 +285,12 @@ function TimeSeriesChart({
       ? difference * 0.1
       : Math.max(Math.abs(maximum) * 0.01, 0.001);
 
-  const yMinimum = minimum - padding;
+  /*
+   * Ako nema negativnih vrijednosti (dotok, vodostaj, napon),
+   * Y os ne smije ići ispod 0.
+   */
+  const yMinimum =
+    minimum >= 0 ? Math.max(0, minimum - padding) : minimum - padding;
   const yMaximum = maximum + padding;
 
   return (
@@ -399,7 +427,7 @@ function TimeSeriesChart({
               cursor={{ stroke: "#91a9b9", strokeDasharray: "3 3" }}
             />
 
-            {referenceLines?.map((ref) => (
+            {visibleReferenceLines.map((ref) => (
               <ReferenceLine
                 key={`${ref.y}-${ref.label}`}
                 y={ref.y}
@@ -737,11 +765,13 @@ export default function Home() {
                 y: NORMAL_INFLOW_LPM,
                 label: `Normalno ${NORMAL_INFLOW_LPM} L/min`,
                 color: "#93c5fd",
+                showWhenNear: true,
               },
               {
                 y: LOW_INFLOW_LPM,
                 label: `Premalo ${LOW_INFLOW_LPM} L/min`,
                 color: "#f97316",
+                showWhenNear: true,
               },
             ]}
           />
