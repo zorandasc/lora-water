@@ -11,6 +11,14 @@ import {
   ReferenceLine,
 } from "recharts";
 import { useEffect, useMemo, useState } from "react";
+import {
+  OVERFLOW_LEVEL_M,
+  NORMAL_INFLOW_LPM,
+  LOW_INFLOW_LPM,
+  getLevelStatus,
+  getInflowStatus,
+} from "@/lib/alerts";
+import PushToggle from "./PushToggle";
 type M = {
   id: number;
   device_eui: string;
@@ -519,62 +527,6 @@ function TimeSeriesChart({
     </>
   );
 }
-/* Iznad ovog vodostaja bazen je pun i voda ide na preliv. */
-const OVERFLOW_LEVEL_M = 1.82;
-/* Ispod ovog vodostaja nivo je nizak. */
-const LOW_LEVEL_M = 1.0;
-/* Ispod ovog vodostaja bazen je prazan. */
-const EMPTY_LEVEL_M = 0.5;
-
-/*
- * Status vodostaja za značku na kartici:
- *   > 1.82 m        → pun, voda ide na preliv (zeleno)
- *   1.0 – 1.82 m    → zadovoljavajući nivo (plavo)
- *   0.5 – 1.0 m     → nizak nivo (narandžasto)
- *   < 0.5 m         → prazan (crveno, treperi)
- */
-function getLevelStatus(
-  level: number | null
-): { text: string; className: string } | null {
-  if (level == null || !Number.isFinite(level)) return null;
-
-  if (level > OVERFLOW_LEVEL_M) {
-    return { text: "Bazen pun – voda ide na preliv!", className: "full" };
-  }
-  if (level >= LOW_LEVEL_M) {
-    return { text: "Zadovoljavajući nivo vode u bazenu!", className: "normal" };
-  }
-  if (level >= EMPTY_LEVEL_M) {
-    return { text: "Upozorenje – Nizak nivo vode u bazenu!", className: "low" };
-  }
-  return { text: "Upozorenje – Bazen prazan!", className: "empty" };
-}
-
-/* Iznad ovog dotoka (L/min) dotok je normalan. */
-const NORMAL_INFLOW_LPM = 20;
-/* Ispod ovog dotoka (L/min) dotok je premali. */
-const LOW_INFLOW_LPM = 15;
-
-/*
- * Status dotoka za značku na kartici:
- *   > 20 L/min      → normalan dotok (zeleno)
- *   15 – 20 L/min   → smanjen dotok (narandžasto)
- *   < 15 L/min      → premali dotok (crveno)
- */
-function getInflowStatus(
-  inflow: number | null
-): { text: string; className: string } | null {
-  if (inflow == null || !Number.isFinite(inflow)) return null;
-
-  if (inflow > NORMAL_INFLOW_LPM) {
-    return { text: "Normalan dotok vode u bazen!", className: "full" };
-  }
-  if (inflow >= LOW_INFLOW_LPM) {
-    return { text: "Upozorenje – smanjen dotok vode u bazen!", className: "low" };
-  }
-  return { text: "Upozorenje – premali dotok vode u bazen!", className: "danger" };
-}
-
 const RANGE_OPTIONS: { value: ChartRange; label: string }[] = [
   { value: "24h", label: "24h" },
   { value: "7d", label: "7 dana" },
@@ -629,7 +581,10 @@ export default function Home() {
           <h1>Nadzor_vode: Zbjeg Bazen_Ličani</h1>
           <p className="muted">WEHRLE CM3020 i Decentlab DL-MBX</p>
         </div>
-        <button onClick={load}>Osvježi</button>
+        <div className="header-actions">
+          <button onClick={load}>Osvježi</button>
+          <PushToggle />
+        </div>
       </header>
       {error && <div className="error">{error}</div>}
 
@@ -658,7 +613,7 @@ export default function Home() {
               {inflowStatus.text}
             </div>
           )}
-          <small>Koeficijent 21/4 = 5.25</small>
+          <small>Koeficijent 21/8 = 2.625</small>
           <small>Ažurirano: {formatTime(meter?.ts)}</small>
         </article>
       </section>
