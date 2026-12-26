@@ -534,6 +534,13 @@ const RANGE_OPTIONS: { value: ChartRange; label: string }[] = [
 
 const formatTime = (ts?: string) =>
   ts ? new Date(ts).toLocaleString("bs-BA") : "--";
+const formatDuration = (from: string, to: string) => {
+  const minutes = Math.round((Date.parse(to) - Date.parse(from)) / 60000);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
+};
 export default function Home() {
   const [rows, setRows] = useState<M[]>([]);
   const [today, setToday] = useState(0);
@@ -562,6 +569,7 @@ export default function Home() {
   }, [range]);
   const reversed = useMemo(() => [...rows].reverse(), [rows]);
   const meter = latest?.meter ?? null;
+  const previousMeterTs: string | null = latest?.previousMeterTs ?? null;
   const level = latest?.level ?? null;
   const meterBattery = latest?.meterBattery ?? null;
   const levelBattery = latest?.levelBattery ?? null;
@@ -643,7 +651,12 @@ export default function Home() {
             <div>
               <span>Zadnje dodano</span>
               <strong>{f(meter?.water_added_l, 2)} L</strong>
-              <small>između dva očitanja</small>
+              {meter && previousMeterTs && (
+                <small>
+                  od {formatTime(previousMeterTs)} (
+                  {formatDuration(previousMeterTs, meter.ts)})
+                </small>
+              )}
             </div>
             <div>
               <span>Dodano danas</span>

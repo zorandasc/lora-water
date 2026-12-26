@@ -148,6 +148,29 @@ export async function GET(request: NextRequest) {
       throw latestErrors[0];
     }
 
+    // Očitanje od kojeg je oduzeto zadnje stanje (isti uslovi kao u uplink ruti).
+    const latestMeter = latestMeterResult.data;
+    let previousMeterTs: string | null = null;
+
+    if (latestMeter && latestMeter.water_added_l !== null) {
+      const { data: previousMeter, error: previousError } = await supabase
+        .from("measurements")
+        .select("ts")
+        .eq("device_eui", latestMeter.device_eui)
+        .eq("device_type", "water_meter")
+        .not("meter_total_l", "is", null)
+        .lt("ts", latestMeter.ts)
+        .order("ts", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (previousError) {
+        throw previousError;
+      }
+
+      previousMeterTs = previousMeter?.ts ?? null;
+    }
+
     const todayUtcStart = new Date();
     todayUtcStart.setUTCHours(0, 0, 0, 0);
 
@@ -169,7 +192,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       measurements,
       latest: {
-        meter: latestMeterResult.data ?? null,
+        meter: latestMeter ?? null,
+        previousMeterTs,
         level: latestLevelResult.data ?? null,
         meterBattery: latestMeterBatteryResult.data ?? null,
         levelBattery: latestLevelBatteryResult.data ?? null,
