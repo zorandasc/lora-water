@@ -567,7 +567,6 @@ export default function Home() {
     const id = setInterval(load, 30000);
     return () => clearInterval(id);
   }, [range]);
-  const reversed = useMemo(() => [...rows].reverse(), [rows]);
   const meter = latest?.meter ?? null;
   const previousMeterTs: string | null = latest?.previousMeterTs ?? null;
   const level = latest?.level ?? null;
@@ -792,37 +791,6 @@ export default function Home() {
             yDomain={[0, 1.4]}
           />
         </article>
-      </section>
-      <section className="panel">
-        <h2>Posljednja mjerenja</h2>
-        <div className="table">
-          <table>
-            <thead>
-              <tr>
-                <th>Vrijeme</th>
-                <th>Uređaj</th>
-                <th>Stanje L</th>
-                <th>Dodano L</th>
-                <th>Dotok L/min</th>
-                <th>Vodostaj m</th>
-                <th>Baterija V</th>
-              </tr>
-            </thead>
-            <tbody>
-              {reversed.slice(0, 30).map((x) => (
-                <tr key={x.id}>
-                  <td>{new Date(x.ts).toLocaleString("bs-BA")}</td>
-                  <td>{x.device_type}</td>
-                  <td>{f(x.meter_total_l, 0)}</td>
-                  <td>{f(x.water_added_l)}</td>
-                  <td>{f(x.total_inflow_lpm, 3)}</td>
-                  <td>{f(x.water_level_m, 3)}</td>
-                  <td>{f(x.battery_v, 3)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       </section>
     </main>
   );
