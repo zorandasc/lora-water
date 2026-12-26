@@ -591,7 +591,7 @@ export default function Home() {
           <h1>
             Nadzor vode
             <br />
-            Zbjeg Bazen Ličani
+            Zbjeg - Bazen Ličani
           </h1>
           <div className="muted devices">
             <p>Korišteni senzori:</p>
