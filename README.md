@@ -7,7 +7,7 @@ Produkcijski Next.js/Vercel + Supabase PostgreSQL projekat za prijem Actility JS
 
 ## Šta radi
 
-`POST` ili `PUT /api/uplink` čita stvarni Actility format `DevEUI_uplink`, dekoduje payload, sprema timestamp, radio parametre i izmjerene vrijednosti. Za vodomjer računa količinu dodane vode, protok kroz granu i ukupni procijenjeni dotok sa koeficijentom `21/8`. Dashboard čita podatke preko server-side `/api/history` rute i prikazuje kartice, grafikone i tabelu.
+`POST` ili `PUT /api/uplink` čita stvarni Actility format `DevEUI_uplink`, dekoduje payload, sprema timestamp, radio parametre i izmjerene vrijednosti. Za vodomjer računa količinu dodane vode, protok kroz granu i ukupni procijenjeni dotok sa koeficijentom `FLOW_COEFFICIENT` (trenutno `5.3`). Dashboard čita podatke preko server-side `/api/history` rute i prikazuje kartice, grafikone i tabelu.
 
 ## Supabase
 

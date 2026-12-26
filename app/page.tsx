@@ -579,6 +579,10 @@ export default function Home() {
   const inflowValue: number | null =
     meter?.total_inflow_lpm != null ? Number(meter.total_inflow_lpm) : null;
   const inflowStatus = getInflowStatus(inflowValue);
+  // Koeficijent koji je stvarno primijenjen na ovo očitanje.
+  const branchFlow = Number(meter?.meter_branch_flow_lpm ?? 0);
+  const usedCoefficient =
+    inflowValue !== null && branchFlow > 0 ? inflowValue / branchFlow : null;
   return (
     <main className="shell">
       <header>
@@ -631,7 +635,9 @@ export default function Home() {
               {inflowStatus.text}
             </div>
           )}
-          <small>Koeficijent 21/8 = 2.625</small>
+          {usedCoefficient !== null && (
+            <small>Koeficijent {Number(usedCoefficient.toFixed(3))}</small>
+          )}
           <small>Ažurirano: {formatTime(meter?.ts)}</small>
         </article>
       </section>
@@ -653,7 +659,7 @@ export default function Home() {
               <strong>{f(meter?.water_added_l, 0)} L</strong>
               {meter && previousMeterTs && (
                 <small>
-                  od očitanja: {formatTime(previousMeterTs)} (
+                  Vrijeme očitanja: {formatTime(previousMeterTs)} (
                   {formatDuration(previousMeterTs, meter.ts)})
                 </small>
               )}

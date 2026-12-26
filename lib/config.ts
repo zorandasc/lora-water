@@ -10,4 +10,4 @@ export const DEVICES = {
 
 export const SENSOR_HEIGHT_M = Number(process.env.SENSOR_HEIGHT_M ?? 2.35);
 export const MAX_WATER_LEVEL_M = Number(process.env.MAX_WATER_LEVEL_M ?? 1.8);
-export const FLOW_COEFFICIENT = Number(process.env.FLOW_COEFFICIENT ?? 21 / 8);
+export const FLOW_COEFFICIENT = Number(process.env.FLOW_COEFFICIENT ?? 5.3);

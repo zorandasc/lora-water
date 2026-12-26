@@ -7,7 +7,7 @@ Decentlab DL-MBX: dekoduje udaljenost, broj validnih uzoraka, vodostaj i baterij
 CM3020: dekoduje kumulativno stanje vodomjera. Kod novog očitanja traži prethodno starije očitanje i računa:
 water_added_l = novo stanje - prethodno stanje
 meter_branch_flow_lpm = water_added_l / proteklo minuta
-total_inflow_lpm = meter_branch_flow_lpm * 21/8
+total_inflow_lpm = meter_branch_flow_lpm * FLOW_COEFFICIENT (trenutno 5.3)
 
 Supabase tabela koristi RLS bez javnih politika. Vercel API pristupa preko tajnog SUPABASE_SERVICE_ROLE_KEY. Browser nikada direktno ne pristupa bazi, već čita /api/history.
 
