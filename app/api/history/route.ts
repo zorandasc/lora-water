@@ -54,6 +54,33 @@ function getStartDate(range: string): Date | null {
   return null;
 }
 
+// Početak današnjeg dana (ponoć) po lokalnom vremenu u Sarajevu.
+function getLocalDayStart(now = new Date()): Date {
+  const parts = (date: Date) => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Sarajevo",
+        hourCycle: "h23",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+      })
+        .formatToParts(date)
+        .map((part) => [part.type, Number(part.value)])
+    );
+    return p;
+  };
+
+  const today = parts(now);
+  const utcMidnight = Date.UTC(today.year, today.month - 1, today.day);
+  // U 00:00 UTC lokalni sat je jednak pomaku (1 zimi, 2 ljeti). Sat se
+  // pomjera tek u 01:00 UTC, pa isti pomak važi i za lokalnu ponoć.
+  const offsetHours = parts(new Date(utcMidnight)).hour;
+
+  return new Date(utcMidnight - offsetHours * 60 * 60 * 1000);
+}
+
 async function loadMeasurements(range: string) {
   const pageSize = 1000;
   const startDate = getStartDate(range);
@@ -102,10 +129,12 @@ export async function GET(request: NextRequest) {
       latestMeterBatteryResult,
       latestLevelBatteryResult,
     ] = await Promise.all([
+      // Boot, shutdown i debug poruke nemaju stanje vodomjera.
       supabase
         .from("measurements")
         .select("*")
         .eq("device_type", "water_meter")
+        .not("meter_total_l", "is", null)
         .order("ts", { ascending: false })
         .limit(1)
         .maybeSingle(),
@@ -171,14 +200,13 @@ export async function GET(request: NextRequest) {
       previousMeterTs = previousMeter?.ts ?? null;
     }
 
-    const todayUtcStart = new Date();
-    todayUtcStart.setUTCHours(0, 0, 0, 0);
+    const todayStart = getLocalDayStart();
 
     const { data: todayRows, error: todayError } = await supabase
       .from("measurements")
       .select("water_added_l")
       .eq("device_type", "water_meter")
-      .gte("ts", todayUtcStart.toISOString());
+      .gte("ts", todayStart.toISOString());
 
     if (todayError) {
       throw todayError;

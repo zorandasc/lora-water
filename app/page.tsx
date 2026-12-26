@@ -640,7 +640,7 @@ export default function Home() {
       <section className="info-grid">
         <article className="info-card">
           <div className="info-head">
-            <span>Vodomjer CM3020</span>
+            <span>Vodomjer CM3020 · samo voda kroz vodomjer</span>
             <small>Ažurirano: {formatTime(meter?.ts)}</small>
           </div>
           <div className="mini-stats">
@@ -650,18 +650,18 @@ export default function Home() {
             </div>
             <div>
               <span>Zadnje dodano</span>
-              <strong>{f(meter?.water_added_l, 2)} L</strong>
+              <strong>{f(meter?.water_added_l, 0)} L</strong>
               {meter && previousMeterTs && (
                 <small>
-                  od {formatTime(previousMeterTs)} (
+                  od očitanja: {formatTime(previousMeterTs)} (
                   {formatDuration(previousMeterTs, meter.ts)})
                 </small>
               )}
             </div>
             <div>
               <span>Dodano danas</span>
-              <strong>{f(today, 2)} L</strong>
-              <small>samo vodomjer, UTC dan</small>
+              <strong>{f(today, 0)} L</strong>
+              <small>od ponoći</small>
             </div>
           </div>
         </article>
