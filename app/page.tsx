@@ -706,6 +706,7 @@ export default function Home() {
             color="#38bdf8"
             unit="m"
             range={range}
+            yDomain={[0, 2.0]}
             referenceLines={[
               {
                 y: OVERFLOW_LEVEL_M,
