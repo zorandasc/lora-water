@@ -44,6 +44,11 @@ header > div:first-child {
   border: 1px solid #9db4d5;
   padding: 11px 17px;
 }
+.button-trans {
+  background: transparent;
+  border: 1px solid #9db4d5;
+  padding: 11px 17px;
+}
 /* Dugme i poruke su direktno u redu .header-actions; poruke idu ispod dugmadi */
 .push-toggle {
   display: contents;

@@ -151,8 +151,8 @@ export default function PushToggle() {
 
       {state === "on" && (
         <>
-          <button type="button" className="button-secondary" onClick={disable} disabled={busy}>
-            Isključi obavijesti
+          <button type="button" className="button-trans" onClick={disable} disabled={busy}>
+            🔕 Isključi obavijesti
           </button>
           {/* Privremeno isključeno: slanje probne obavijesti
           <button type="button" className="push-secondary" onClick={sendTest} disabled={busy}>
