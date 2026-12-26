@@ -223,7 +223,7 @@ small {
   border: 1px solid #f97316;
   color: #fed7aa;
 }
-/* Crveno upozorenje bez treptanja (npr. premali dotok) */
+/* Crveno upozorenje (npr. premali dotok) */
 .status-badge.danger {
   background: #7f1d1d;
   border: 1px solid #ef4444;
@@ -243,7 +243,24 @@ small {
     box-shadow: 0 0 0 4px #ef444455;
   }
 }
+/* Smanjen/premali dotok – blago pulsiranje, tekst ostaje čitljiv */
+.status-badge.pulse {
+  --pulse-bg: #9a341299;
+  --pulse-ring: #f9731633;
+  animation: soft-pulse 2.5s ease-in-out infinite;
+}
+@keyframes soft-pulse {
+  50% {
+    background: var(--pulse-bg);
+    box-shadow: 0 0 0 4px var(--pulse-ring);
+  }
+}
+.status-badge.danger.pulse {
+  --pulse-bg: #991b1b;
+  --pulse-ring: #ef444440;
+}
 @media (prefers-reduced-motion: reduce) {
+  .status-badge.pulse,
   .status-badge.empty {
     animation: none;
   }

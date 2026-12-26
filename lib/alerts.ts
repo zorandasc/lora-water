@@ -64,8 +64,8 @@ export function getLevelStatus(level: number | null): StatusInfo | null {
 /*
  * Status dotoka:
  *   > 20 L/min      → normalan dotok (zeleno)
- *   15 – 20 L/min   → smanjen dotok (narandžasto)
- *   < 15 L/min      → premali dotok (crveno)
+ *   15 – 20 L/min   → smanjen dotok (narandžasto, blago pulsira)
+ *   < 15 L/min      → premali dotok (crveno, blago pulsira)
  */
 export function getInflowStatus(inflow: number | null): StatusInfo | null {
   if (inflow == null || !Number.isFinite(inflow)) return null;
@@ -74,7 +74,7 @@ export function getInflowStatus(inflow: number | null): StatusInfo | null {
     return { key: "normal", severity: 0, text: "Normalan dotok vode u bazen!", className: "full" };
   }
   if (inflow >= LOW_INFLOW_LPM) {
-    return { key: "reduced", severity: 1, text: "Upozorenje – smanjen dotok vode u bazen!", className: "low" };
+    return { key: "reduced", severity: 1, text: "Upozorenje – smanjen dotok vode u bazen!", className: "low pulse" };
   }
-  return { key: "low", severity: 2, text: "Upozorenje – premali dotok vode u bazen!", className: "danger" };
+  return { key: "low", severity: 2, text: "Upozorenje – premali dotok vode u bazen!", className: "danger pulse" };
 }
