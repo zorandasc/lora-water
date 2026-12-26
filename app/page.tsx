@@ -590,10 +590,10 @@ export default function Home() {
           </div>
         </div>
         <div className="header-actions">
-          <button type="button" className="refresh-button" onClick={load}>
+          <PushToggle />
+          <button type="button" className="button-secondary" onClick={load}>
             Osvježi
           </button>
-          <PushToggle />
         </div>
       </header>
       {error && <div className="error">{error}</div>}

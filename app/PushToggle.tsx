@@ -97,7 +97,6 @@ export default function PushToggle() {
 
       await postJson("/api/push/subscribe", subscription.toJSON());
       setState("on");
-      setMessage("Obavijesti su uključene.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
     } finally {
@@ -152,13 +151,15 @@ export default function PushToggle() {
 
       {state === "on" && (
         <>
-          <span className="push-on">🔔 Obavijesti uključene</span>
+          <button type="button" className="button-secondary" onClick={disable} disabled={busy}>
+            Isključi obavijesti
+          </button>
+          {/* Privremeno isključeno: slanje probne obavijesti
           <button type="button" className="push-secondary" onClick={sendTest} disabled={busy}>
             Probna
           </button>
-          <button type="button" className="push-secondary" onClick={disable} disabled={busy}>
-            Isključi
-          </button>
+          */}
+          <span className="push-on">🔔 Obavijesti uključene</span>
         </>
       )}
 
