@@ -33,9 +33,15 @@ header > div:first-child {
 /* Dugmad u zaglavlju: Osvježi + obavijesti */
 .header-actions {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+}
+.refresh-button {
+  background: #374159;
+  border: 1px solid #9db4d5;
+  padding: 11px 17px;
 }
 .push-toggle {
   display: flex;
@@ -146,6 +152,17 @@ h2 {
 small,
 article span {
   color: #91a9b9;
+}
+/* Popis korištenih senzora u zaglavlju */
+.devices {
+  font-size: 0.9rem;
+}
+.devices p {
+  margin: 8px 0 4px;
+}
+.devices ul {
+  margin: 0;
+  padding-left: 18px;
 }
 .hero-cards article,
 .info-card,
@@ -397,13 +414,29 @@ th {
     display: none;
   }
   header {
-    align-items: flex-start;
+    align-items: stretch;
     flex-direction: column;
+    gap: 14px;
   }
-  .header-actions,
+  /* Dugmad u zaglavlju jedno pored drugog; duži sadržaj prelazi u novi red */
+  .header-actions > * {
+    flex: 1 1 auto;
+  }
   .push-toggle {
-    align-items: flex-start;
     justify-content: flex-start;
+    max-width: none;
+  }
+  .header-actions button {
+    min-height: 44px;
+  }
+  .push-toggle button {
+    flex: 1 1 0;
+  }
+  .push-on {
+    flex-basis: 100%;
+  }
+  .push-secondary {
+    font-size: 0.85rem;
   }
   .push-toggle small {
     text-align: left;

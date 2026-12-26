@@ -274,14 +274,12 @@ function TimeSeriesChart({
   const dataMax = Math.max(...values);
   const dataRange = dataMax - dataMin;
   const nearMargin =
-    dataRange > 0
-      ? dataRange * 0.2
-      : Math.max(Math.abs(dataMax) * 0.02, 0.001);
+    dataRange > 0 ? dataRange * 0.2 : Math.max(Math.abs(dataMax) * 0.02, 0.001);
 
   const visibleReferenceLines = (referenceLines ?? []).filter(
     (ref) =>
       !ref.showWhenNear ||
-      (ref.y >= dataMin - nearMargin && ref.y <= dataMax + nearMargin)
+      (ref.y >= dataMin - nearMargin && ref.y <= dataMax + nearMargin),
   );
   visibleReferenceLines.forEach((ref) => values.push(ref.y));
   const minimum = Math.min(...values);
@@ -578,11 +576,23 @@ export default function Home() {
       <header>
         <div>
           <p className="eyebrow">REZERVOAR · LORAWAN</p>
-          <h1>Nadzor_vode: Zbjeg Bazen_Ličani</h1>
-          <p className="muted">WEHRLE CM3020 i Decentlab DL-MBX</p>
+          <h1>
+            Nadzor vode
+            <br />
+            Zbjeg Bazen Ličani
+          </h1>
+          <div className="muted devices">
+            <p>Korišteni senzori:</p>
+            <ul>
+              <li>WEHRLE CM3020 (vodomjer)</li>
+              <li>Decentlab DL-MBX (mjerač nivoa)</li>
+            </ul>
+          </div>
         </div>
         <div className="header-actions">
-          <button onClick={load}>Osvježi</button>
+          <button type="button" className="refresh-button" onClick={load}>
+            Osvježi
+          </button>
           <PushToggle />
         </div>
       </header>
@@ -599,8 +609,8 @@ export default function Home() {
             </div>
           )}
           <small>
-            Napomena: ako je vodostaj iznad {OVERFLOW_LEVEL_M} m, bazen je pun
-            i voda ide na preliv.
+            Napomena: ako je vodostaj iznad {OVERFLOW_LEVEL_M} m, bazen je pun i
+            voda ide na preliv.
           </small>
           <small>Udaljenost {f(level?.distance_m, 3)} m</small>
           <small>Ažurirano: {formatTime(level?.ts)}</small>
