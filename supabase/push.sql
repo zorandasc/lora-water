@@ -23,8 +23,14 @@ create table if not exists public.alert_state (
   pending_count integer not null default 0,
   last_value double precision,
   last_reading_ts timestamptz,
+  alert_since timestamptz,              -- od kada traje trenutno upozorenje
+  last_notified_at timestamptz,         -- kada je poslana zadnja obavijest (za podsjetnike)
   updated_at timestamptz not null default now()
 );
+
+-- Za već kreiranu tabelu (dodano kasnije, za podsjetnike):
+alter table public.alert_state add column if not exists alert_since timestamptz;
+alter table public.alert_state add column if not exists last_notified_at timestamptz;
 
 insert into public.alert_state (key, status) values
   ('water_level', 'normal'),

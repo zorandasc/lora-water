@@ -29,6 +29,16 @@ export const INFLOW_HYSTERESIS_LPM = 0.5;
 export const LEVEL_CONFIRM_READINGS = 2;
 export const INFLOW_CONFIRM_READINGS = 1;
 
+/*
+ * Podsjetnik dok traje CRVENO stanje (bazen prazan / premali dotok):
+ * ponovna obavijest svakih 6 h, osim u tihim satima (22:00–07:00).
+ * Prva obavijest o novom stanju se šalje uvijek, i noću.
+ */
+export const RED_REMINDER_HOURS = 6;
+export const QUIET_HOURS_START = 22; // od 22:00
+export const QUIET_HOURS_END = 7; // do 07:00
+export const ALERT_TIME_ZONE = "Europe/Sarajevo";
+
 export type StatusInfo = {
   /* Ključ statusa (sprema se u bazu) */
   key: string;
