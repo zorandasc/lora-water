@@ -17,6 +17,20 @@ const normalize = (v: unknown) =>
     .replace(/[:-]/g, "")
     .toUpperCase();
 
+// Supabase greške su obični objekti (ne Error), pa String() daje "[object Object]".
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (error && typeof error === "object") {
+    const e = error as { message?: unknown; code?: unknown; hint?: unknown };
+    const parts = [e.code, e.message, e.hint].filter(
+      (p) => typeof p === "string" && p,
+    );
+    if (parts.length) return parts.join(" – ");
+    return JSON.stringify(error);
+  }
+  return String(error);
+}
+
 async function handle(req: Request) {
   try {
     const configuredToken = process.env.ACTILITY_WEBHOOK_TOKEN;
@@ -160,7 +174,7 @@ async function handle(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMessage(error),
       },
       { status: 400 },
     );

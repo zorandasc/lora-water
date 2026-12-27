@@ -238,7 +238,9 @@ export async function GET(request: NextRequest) {
         error:
           error instanceof Error
             ? error.message
-            : "Greška pri učitavanju mjerenja",
+            : error && typeof error === "object" && "message" in error
+              ? String((error as { message: unknown }).message)
+              : "Greška pri učitavanju mjerenja",
       },
       { status: 500 }
     );
