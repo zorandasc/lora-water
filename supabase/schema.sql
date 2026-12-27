@@ -21,3 +21,8 @@ begin
 end $$;
 drop trigger if exists measurements_retention_trigger on public.measurements;
 create trigger measurements_retention_trigger after insert on public.measurements for each statement execute function public.trim_measurements();
+-- Novi Supabase projekti ne daju automatski prava API ulogama na tabele
+-- napravljene SQL-om ("permission denied for table ..."). Server koristi service_role.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.measurements to service_role;
+grant usage, select on all sequences in schema public to service_role;

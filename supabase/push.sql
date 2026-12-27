@@ -40,3 +40,7 @@ on conflict (key) do nothing;
 -- Pristup samo preko servera (service role ključ); javni ključ nema pristup.
 alter table public.push_subscriptions enable row level security;
 alter table public.alert_state enable row level security;
+
+-- Prava za service_role (novi Supabase projekti ih ne daju automatski).
+grant select, insert, update, delete on public.push_subscriptions, public.alert_state to service_role;
+grant usage, select on all sequences in schema public to service_role;

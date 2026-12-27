@@ -68,7 +68,7 @@ export function getLevelStatus(level: number | null): StatusInfo | null {
   if (level >= EMPTY_LEVEL_M) {
     return { key: "low", severity: 1, text: "Upozorenje – Nizak nivo vode u bazenu!", className: "low" };
   }
-  return { key: "empty", severity: 2, text: "Upozorenje – Bazen prazan!", className: "empty" };
+  return { key: "empty", severity: 2, text: "Upozorenje – Bazen prazan!", className: "level-empty" };
 }
 
 /*

@@ -230,7 +230,7 @@ small {
   color: #fecaca;
 }
 /* < 0.5 m – prazan, treperi */
-.status-badge.empty {
+.status-badge.level-empty {
   background: #7f1d1d;
   border: 1px solid #ef4444;
   color: #fecaca;
@@ -261,7 +261,7 @@ small {
 }
 @media (prefers-reduced-motion: reduce) {
   .status-badge.pulse,
-  .status-badge.empty {
+  .status-badge.level-empty {
     animation: none;
   }
 }
