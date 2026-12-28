@@ -5,7 +5,7 @@
  */
 
 /* Vodostaj (m) */
-export const OVERFLOW_LEVEL_M = 1.82; // iznad: bazen pun, voda ide na preliv
+export const OVERFLOW_LEVEL_M = 1.82; // od ove visine: bazen pun, voda ide na preliv
 export const LOW_LEVEL_M = 1.0; // ispod: nizak nivo
 export const EMPTY_LEVEL_M = 0.5; // ispod: bazen prazan
 
@@ -51,7 +51,8 @@ export type StatusInfo = {
 
 /*
  * Status vodostaja:
- *   > 1.82 m        → pun, voda ide na preliv (zeleno)
+ *   ≥ 1.82 m        → pun, voda ide na preliv (zeleno; pola mm tolerancije
+ *                     jer npr. 2.35 − 0.53 daje 1.8199999…)
  *   1.0 – 1.82 m    → zadovoljavajući nivo (plavo)
  *   0.5 – 1.0 m     → nizak nivo (narandžasto)
  *   < 0.5 m         → prazan (crveno, treperi)
@@ -59,7 +60,7 @@ export type StatusInfo = {
 export function getLevelStatus(level: number | null): StatusInfo | null {
   if (level == null || !Number.isFinite(level)) return null;
 
-  if (level > OVERFLOW_LEVEL_M) {
+  if (level >= OVERFLOW_LEVEL_M - 0.0005) {
     return { key: "full", severity: 0, text: "Bazen pun – voda ide na preliv!", className: "full" };
   }
   if (level >= LOW_LEVEL_M) {

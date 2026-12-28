@@ -14,7 +14,8 @@
  *   --url <adresa>          adresa aplikacije (bez /api/uplink)
  *   --token <token>         ACTILITY_WEBHOOK_TOKEN (ako je podešen na serveru)
  *   --level <m>             vodostaj u metrima (DL-MBX senzor)
- *   --inflow <L/min>        ukupni dotok u L/min (CM3020 vodomjer; šalju se 2 očitanja)
+ *   --inflow <L/min>        ukupni dotok u L/min (CM3020 vodomjer; nastavlja od
+ *                           zadnjeg očitanja vodomjera u bazi)
  *   --repeat <n>            koliko puta poslati očitanje vodostaja (default 1;
  *                           za upozorenje vodostaja trebaju 2 uzastopna)
  *   --sensor-height <m>     SENSOR_HEIGHT_M kao na serveru (default 2.35)
@@ -76,6 +77,7 @@ async function send(body) {
   console.log(`→ ${u.DevEUI} FPort ${u.FPort} @ ${u.Time}: HTTP ${res.status}`);
   console.log("  ", JSON.stringify(json.calculated ?? json.error ?? json));
   if (!res.ok) process.exitCode = 1;
+  return json;
 }
 
 /*
@@ -98,21 +100,41 @@ async function sendLevel(levelM) {
 
 /*
  * CM3020 vodomjer, FPort 14: stanje brojila u litrama (4 B, little-endian).
- * Dotok se računa iz razlike dva očitanja, pa šaljemo dva:
- * jedno prije 10 min i jedno sada, s razlikom koja daje traženi dotok.
+ * Server računa dotok iz razlike ovog i prethodnog očitanja:
  *   dotok = (razlika L / minute) × FLOW_COEFFICIENT
- * Između dva testa dotoka sačekajte bar 10 min, inače server može
- * upariti pogrešna dva očitanja i izračunati drugačiji dotok.
+ *
+ * Skripta preko /api/history pita aplikaciju za zadnje očitanje vodomjera
+ * u bazi i nastavlja od njega – brojilo samo raste, a vrijeme ide naprijed,
+ * kao kod pravog vodomjera. Ako u bazi nema očitanja (prazna tabela),
+ * prvo šalje početno očitanje (brojilo 0), pa odmah zatim stvarno očitanje.
  */
-async function sendInflow(inflowLpm) {
-  const minutes = 10;
-  const meterLpm = inflowLpm / coefficient;
-  const start = 1_000_000 + Math.floor(Math.random() * 1_000_000);
-  const end = start + Math.round(meterLpm * minutes);
-  const now = Date.now();
+const STEP_MINUTES = 10;
 
-  await send(uplinkBody({ devEui: meterEui, fport: 14, payloadHex: u32le(start), time: new Date(now - minutes * 60_000) }));
-  await send(uplinkBody({ devEui: meterEui, fport: 14, payloadHex: u32le(end), time: new Date(now) }));
+async function latestMeterReading() {
+  const res = await fetch(new URL("/api/history?range=24h", baseUrl));
+  if (!res.ok) throw new Error(`/api/history: HTTP ${res.status}`);
+  const meter = (await res.json())?.latest?.meter;
+  if (!meter || typeof meter.meter_total_l !== "number") return undefined;
+  return { ts: Date.parse(meter.ts), total: meter.meter_total_l };
+}
+
+async function sendInflow(inflowLpm) {
+  const meterLpm = inflowLpm / coefficient;
+  let last = await latestMeterReading();
+
+  if (!last) {
+    // Početno očitanje prije 10 min. Brojilo 0 je manje od svih starijih
+    // očitanja u bazi, pa server za njega ne računa dotok (razlika < 0).
+    last = { ts: Date.now() - STEP_MINUTES * 60_000, total: 0 };
+    await send(uplinkBody({ devEui: meterEui, fport: 14, payloadHex: u32le(last.total), time: new Date(last.ts) }));
+  }
+
+  // Bar 10 min nakon prethodnog očitanja (zbog preciznosti cijelih litara).
+  const ts = Math.max(Date.now(), last.ts + STEP_MINUTES * 60_000);
+  const minutes = (ts - last.ts) / 60_000;
+  const total = last.total + Math.round(meterLpm * minutes);
+
+  await send(uplinkBody({ devEui: meterEui, fport: 14, payloadHex: u32le(total), time: new Date(ts) }));
 }
 
 if (level !== undefined) await sendLevel(Number(level));

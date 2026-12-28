@@ -620,7 +620,7 @@ export default function Home() {
             </div>
           )}
           <small>
-            Napomena: ako je vodostaj iznad {OVERFLOW_LEVEL_M} m, bazen je pun i
+            Napomena: ako je vodostaj {OVERFLOW_LEVEL_M} m ili više, bazen je pun i
             voda ide na preliv.
           </small>
           <small>Udaljenost {f(level?.distance_m, 3)} m</small>

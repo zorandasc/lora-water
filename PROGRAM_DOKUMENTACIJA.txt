@@ -60,3 +60,18 @@ From route.ts, Actility sends JSON like this:
 
 The awkward part is payload_hex, the raw sensor bytes. Each request is also saved in the 
 raw_payload column of measurements, so you can look at real examples in Supabase.
+
+
+# ------------------------------------------------------------------------------------------
+TEST WATER LEVEL Notification
+
+WARNING
+node scripts/send-test-uplink.mjs --url https://lora-water-omega.vercel.app --token testvodabazen --level 0.8 --repeat 2
+
+CRITICAL
+
+ node scripts/send-test-uplink.mjs --url https://lora-water-omega.vercel.app --token testvodabazen --level 0.4 --repeat 2
+
+DOTOK VODE:
+
+node scripts/send-test-uplink.mjs --url https://lora-water-omega.vercel.app --token testvodabazen --inflow 14
